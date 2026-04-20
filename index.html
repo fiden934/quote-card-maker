@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Quote Card Maker</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Bebas+Neue&family=Playfair+Display:ital,wght@0,700;1,700&family=Space+Mono:ital@0;1&family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root {
+  --bg: #111;
+  --surface: #1a1a1a;
+  --surface2: #222;
+  --border: #2e2e2e;
+  --border2: #3a3a3a;
+  --text: #f0ece4;
+  --muted: #777;
+  --muted2: #444;
+  --accent: #e8d5b0;
+  --accent2: #c9a96e;
+  --radius: 10px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  grid-template-rows: auto 1fr;
+}
+
+/* ── HEADER ── */
+header {
+  grid-column: 1 / -1;
+  padding: 20px 40px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(17,17,17,0.95);
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--accent);
+}
+.brand-tag {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-family: 'Space Mono', monospace;
+}
+
+.dl-btn {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--accent2);
+  color: #111;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 22px;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.dl-btn:hover { background: var(--accent); transform: translateY(-1px); }
+.dl-btn:active { transform: scale(0.97); }
+.dl-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+/* ── PREVIEW AREA ── */
+.preview-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 40px;
+  background: #0c0c0c;
+  position: relative;
+  overflow: hidden;
+  min-height: calc(100vh - 65px);
+}
+.preview-area::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 1px 1px, #1e1e1e 1px, transparent 0);
+  background-size: 32px 32px;
+  opacity: 0.6;
+}
+
+.canvas-wrap {
+  position: relative;
+  z-index: 1;
+  width: 360px;
+  height: 360px;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.05);
+  transition: box-shadow 0.3s;
+}
+.canvas-wrap:hover {
+  box-shadow: 0 50px 120px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.08);
+}
+
+/* ── THE CARD (captured by html2canvas) ── */
+#card {
+  width: 1080px;
+  height: 1080px;
+  transform-origin: top left;
+  transform: scale(0.3333);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100px;
+  transition: background 0.4s;
+  overflow: hidden;
+}
+
+/* Card inner layout */
+.card-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  gap: 40px;
+}
+
+.card-deco-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 6px;
+  background: currentColor;
+  opacity: 0.15;
+}
+.card-deco-bottom {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 6px;
+  background: currentColor;
+  opacity: 0.15;
+}
+
+.quote-mark {
+  font-size: 200px;
+  line-height: 0.6;
+  opacity: 0.08;
+  position: absolute;
+  top: 80px;
+  left: 70px;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+}
+
+.card-quote {
+  text-align: center;
+  line-height: 1.35;
+  position: relative;
+  z-index: 2;
+  transition: all 0.3s;
+  max-width: 860px;
+}
+
+.card-divider {
+  width: 60px;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.3;
+  flex-shrink: 0;
+}
+
+.card-author {
+  font-size: 28px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity: 0.55;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  transition: all 0.3s;
+}
+
+.card-watermark {
+  position: absolute;
+  bottom: 48px;
+  right: 60px;
+  font-size: 20px;
+  letter-spacing: 2px;
+  opacity: 0.18;
+  font-family: 'Space Mono', monospace;
+  z-index: 2;
+  text-transform: uppercase;
+}
+
+/* ── THEMES ── */
+#card.theme-obsidian {
+  background: #0f0f0f;
+  color: #f0ece4;
+}
+#card.theme-obsidian .card-deco-top,
+#card.theme-obsidian .card-deco-bottom { background: #e8d5b0; opacity: 0.25; }
+
+#card.theme-cream {
+  background: #f5f0e8;
+  color: #1a1410;
+}
+
+#card.theme-rust {
+  background: #1e0f0a;
+  color: #f2c89a;
+}
+
+#card.theme-slate {
+  background: #0d1117;
+  color: #c9d6e3;
+}
+
+#card.theme-forest {
+  background: #0c1a10;
+  color: #b8d4b0;
+}
+
+#card.theme-wine {
+  background: #f8f4f0;
+  color: #2d0a1e;
+}
+
+#card.theme-midnight {
+  background: #08080f;
+  color: #9090d0;
+}
+
+#card.theme-gold {
+  background: #1a1200;
+  color: #f0c060;
+}
+
+/* ── FONT STYLES ── */
+#card.font-cormorant .card-quote { font-family: 'Cormorant Garamond', serif; font-style: italic; }
+#card.font-cormorant .card-author { font-family: 'Cormorant Garamond', serif; }
+#card.font-bebas .card-quote { font-family: 'Bebas Neue', cursive; letter-spacing: 4px; line-height: 1.1; }
+#card.font-bebas .card-author { font-family: 'Bebas Neue', cursive; }
+#card.font-playfair .card-quote { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 700; }
+#card.font-playfair .card-author { font-family: 'Playfair Display', serif; }
+#card.font-mono .card-quote { font-family: 'Space Mono', monospace; font-style: italic; }
+#card.font-mono .card-author { font-family: 'Space Mono', monospace; }
+#card.font-dm .card-quote { font-family: 'DM Serif Display', serif; font-style: italic; }
+#card.font-dm .card-author { font-family: 'DM Serif Display', serif; }
+
+/* ── ALIGN STYLES ── */
+#card.align-left .card-inner { align-items: flex-start; }
+#card.align-left .card-quote { text-align: left; }
+#card.align-left .card-author { text-align: left; }
+#card.align-left .card-divider { align-self: flex-start; }
+#card.align-left .quote-mark { left: 70px; }
+
+#card.align-right .card-inner { align-items: flex-end; }
+#card.align-right .card-quote { text-align: right; }
+#card.align-right .card-author { text-align: right; }
+#card.align-right .card-divider { align-self: flex-end; }
+#card.align-right .quote-mark { left: auto; right: 70px; }
+
+/* ── LAYOUT STYLES ── */
+#card.layout-minimal .quote-mark { display: none; }
+#card.layout-minimal .card-deco-top,
+#card.layout-minimal .card-deco-bottom { display: none; }
+#card.layout-minimal .card-watermark { display: none; }
+
+#card.layout-bold .quote-mark { opacity: 0.04; font-size: 320px; top: 20px; }
+#card.layout-bold .card-divider { width: 120px; height: 4px; opacity: 0.5; }
+
+#card.layout-frame {
+  padding: 80px;
+}
+#card.layout-frame::after {
+  content: '';
+  position: absolute;
+  inset: 40px;
+  border: 1px solid currentColor;
+  opacity: 0.12;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ── SIDEBAR PANEL ── */
+.sidebar {
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  padding: 28px 24px 40px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.panel-section { display: flex; flex-direction: column; gap: 12px; }
+.panel-label {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: 'Space Mono', monospace;
+}
+
+textarea.quote-input {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  resize: vertical;
+  min-height: 120px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+  font-style: italic;
+}
+textarea.quote-input:focus { border-color: var(--accent2); }
+textarea.quote-input::placeholder { color: var(--muted2); font-style: italic; }
+
+input.author-input {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+  letter-spacing: 1px;
+}
+input.author-input:focus { border-color: var(--accent2); }
+input.author-input::placeholder { color: var(--muted2); }
+
+/* ── THEME GRID ── */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.theme-swatch {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s;
+}
+.theme-swatch:hover { transform: scale(1.05); }
+.theme-swatch.active { border-color: var(--accent2); }
+.theme-swatch::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  font-size: 8px;
+  text-align: center;
+  padding: 3px 2px;
+  background: rgba(0,0,0,0.5);
+  color: #fff;
+  letter-spacing: 0.5px;
+  font-family: 'Outfit', sans-serif;
+  text-transform: uppercase;
+}
+
+/* ── FONT GRID ── */
+.font-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.font-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.2s;
+  text-align: left;
+}
+.font-btn:hover { border-color: var(--border2); color: var(--text); background: #2a2a2a; }
+.font-btn.active { border-color: var(--accent2); color: var(--accent); background: rgba(200,169,110,0.08); }
+.font-name { font-size: 15px; display: block; margin-bottom: 2px; }
+.font-tag { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; opacity: 0.5; font-family: 'Space Mono', monospace; }
+
+/* ── OPTION ROWS ── */
+.option-row { display: flex; gap: 6px; }
+.opt-btn {
+  flex: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  padding: 8px 4px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 12px;
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: 0.3px;
+  transition: all 0.2s;
+  text-align: center;
+}
+.opt-btn:hover { color: var(--text); }
+.opt-btn.active { border-color: var(--accent2); color: var(--accent); background: rgba(200,169,110,0.08); }
+
+/* ── SIZE SLIDER ── */
+.slider-row { display: flex; align-items: center; gap: 12px; }
+input[type=range] {
+  flex: 1;
+  height: 3px;
+  -webkit-appearance: none;
+  background: var(--border2);
+  border-radius: 2px;
+  outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--accent2);
+  cursor: pointer;
+}
+.slider-val {
+  font-size: 12px;
+  font-family: 'Space Mono', monospace;
+  color: var(--muted);
+  min-width: 32px;
+  text-align: right;
+}
+
+/* ── WATERMARK ── */
+input.wm-input {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 9px 14px;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.2s;
+  letter-spacing: 1px;
+}
+input.wm-input:focus { border-color: var(--accent2); }
+
+/* ── SEPARATOR ── */
+.sep { height: 1px; background: var(--border); }
+
+/* ── DOWNLOAD LOADING ── */
+.dl-btn.loading { opacity: 0.7; pointer-events: none; }
+
+@media (max-width: 860px) {
+  body { grid-template-columns: 1fr; grid-template-rows: auto auto auto; }
+  .preview-area { min-height: 60vw; padding: 32px 16px; }
+  .canvas-wrap { width: min(80vw, 360px); height: min(80vw, 360px); }
+  #card { transform: scale(calc(min(80vw, 360px) / 1080)); }
+  .sidebar { border-left: none; border-top: 1px solid var(--border); }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-name">Quotecraft</span>
+    <span class="brand-tag">Card Maker</span>
+  </div>
+  <button class="dl-btn" onclick="downloadCard()" id="dl-btn">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M8 2v8M5 7l3 3 3-3M2 13h12"/>
+    </svg>
+    Download PNG
+  </button>
+</header>
+
+<!-- PREVIEW -->
+<div class="preview-area">
+  <div class="canvas-wrap" id="canvas-wrap">
+    <div id="card" class="theme-obsidian font-cormorant layout-classic align-center">
+      <div class="card-deco-top"></div>
+      <div class="card-deco-bottom"></div>
+      <div class="quote-mark">"</div>
+      <div class="card-inner">
+        <div class="card-quote" id="card-quote" style="font-size:72px">
+          The quieter you become, the more you are able to hear.
+        </div>
+        <div class="card-divider"></div>
+        <div class="card-author" id="card-author" style="font-size:28px">Rumi</div>
+      </div>
+      <div class="card-watermark" id="card-watermark">@quotecraft</div>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+  <!-- Quote Text -->
+  <div class="panel-section">
+    <div class="panel-label">Quote</div>
+    <textarea class="quote-input" id="quote-input" placeholder="Type or paste your quote here…" oninput="updateQuote()">The quieter you become, the more you are able to hear.</textarea>
+  </div>
+
+  <!-- Author -->
+  <div class="panel-section">
+    <div class="panel-label">Author / Source</div>
+    <input class="author-input" id="author-input" placeholder="— Author name" value="Rumi" oninput="updateAuthor()"/>
+  </div>
+
+  <div class="sep"></div>
+
+  <!-- Theme -->
+  <div class="panel-section">
+    <div class="panel-label">Theme</div>
+    <div class="theme-grid" id="theme-grid">
+      <div class="theme-swatch active" data-theme="obsidian" data-label="Obsidian" style="background:#0f0f0f;border-color:#3a3a3a" onclick="setTheme(this)"></div>
+      <div class="theme-swatch" data-theme="cream" data-label="Cream" style="background:#f5f0e8" onclick="setTheme(this)"></div>
+      <div class="theme-swatch" data-theme="rust" data-label="Rust" style="background:linear-gradient(135deg,#1e0f0a,#3d1a0e)" onclick="setTheme(this)"></div>
+      <div class="theme-swatch" data-theme="slate" data-label="Slate" style="background:#0d1117" onclick="setTheme(this)"></div>
+      <div class="theme-swatch" data-theme="forest" data-label="Forest" style="background:#0c1a10" onclick="setTheme(this)"></div>
+      <div class="theme-swatch" data-theme="wine" data-label="Wine" style="background:#f8f4f0;border-color:#ddd" onclick="setTheme(this)"></div>
+      <div class="theme-swatch" data-theme="midnight" data-label="Midnight" style="background:#08080f" onclick="setTheme(this)"></div>
+      <div class="theme-swatch" data-theme="gold" data-label="Gold" style="background:#1a1200" onclick="setTheme(this)"></div>
+    </div>
+  </div>
+
+  <!-- Font -->
+  <div class="panel-section">
+    <div class="panel-label">Font</div>
+    <div class="font-grid" id="font-grid">
+      <button class="font-btn active" data-font="cormorant" onclick="setFont(this)">
+        <span class="font-name" style="font-family:'Cormorant Garamond',serif;font-style:italic">Cormorant</span>
+        <span class="font-tag">Elegant serif</span>
+      </button>
+      <button class="font-btn" data-font="playfair" onclick="setFont(this)">
+        <span class="font-name" style="font-family:'Playfair Display',serif;font-style:italic">Playfair</span>
+        <span class="font-tag">Literary</span>
+      </button>
+      <button class="font-btn" data-font="dm" onclick="setFont(this)">
+        <span class="font-name" style="font-family:'DM Serif Display',serif;font-style:italic">DM Serif</span>
+        <span class="font-tag">Modern serif</span>
+      </button>
+      <button class="font-btn" data-font="bebas" onclick="setFont(this)">
+        <span class="font-name" style="font-family:'Bebas Neue',cursive;letter-spacing:2px">BEBAS</span>
+        <span class="font-tag">Bold display</span>
+      </button>
+      <button class="font-btn" data-font="mono" onclick="setFont(this)">
+        <span class="font-name" style="font-family:'Space Mono',monospace;font-size:13px">Mono</span>
+        <span class="font-tag">Typewriter</span>
+      </button>
+      <button class="font-btn" data-font="outfit" onclick="setFont(this)">
+        <span class="font-name" style="font-family:'Outfit',sans-serif;font-weight:300">Outfit</span>
+        <span class="font-tag">Clean sans</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Layout -->
+  <div class="panel-section">
+    <div class="panel-label">Layout</div>
+    <div class="option-row" id="layout-row">
+      <button class="opt-btn active" data-layout="layout-classic" onclick="setLayout(this)">Classic</button>
+      <button class="opt-btn" data-layout="layout-minimal" onclick="setLayout(this)">Minimal</button>
+      <button class="opt-btn" data-layout="layout-bold" onclick="setLayout(this)">Bold</button>
+      <button class="opt-btn" data-layout="layout-frame" onclick="setLayout(this)">Frame</button>
+    </div>
+  </div>
+
+  <!-- Alignment -->
+  <div class="panel-section">
+    <div class="panel-label">Alignment</div>
+    <div class="option-row" id="align-row">
+      <button class="opt-btn active" data-align="align-center" onclick="setAlign(this)">Center</button>
+      <button class="opt-btn" data-align="align-left" onclick="setAlign(this)">Left</button>
+      <button class="opt-btn" data-align="align-right" onclick="setAlign(this)">Right</button>
+    </div>
+  </div>
+
+  <!-- Text Size -->
+  <div class="panel-section">
+    <div class="panel-label">Text Size</div>
+    <div class="slider-row">
+      <input type="range" min="40" max="110" value="72" id="size-slider" oninput="updateSize(this.value)"/>
+      <span class="slider-val" id="size-val">72</span>
+    </div>
+  </div>
+
+  <div class="sep"></div>
+
+  <!-- Watermark -->
+  <div class="panel-section">
+    <div class="panel-label">Watermark</div>
+    <input class="wm-input" id="wm-input" value="@quotecraft" placeholder="@yourhandle" oninput="updateWatermark()"/>
+  </div>
+
+</div>
+
+<script>
+const card = document.getElementById('card');
+let currentTheme = 'obsidian';
+let currentFont = 'cormorant';
+let currentLayout = 'layout-classic';
+let currentAlign = 'align-center';
+
+// ── Quote & Author ──────────────────────────────────────
+function updateQuote() {
+  const v = document.getElementById('quote-input').value.trim();
+  document.getElementById('card-quote').textContent = v || 'Your quote here…';
+}
+function updateAuthor() {
+  const v = document.getElementById('author-input').value.trim();
+  document.getElementById('card-author').textContent = v || '';
+}
+function updateWatermark() {
+  document.getElementById('card-watermark').textContent = document.getElementById('wm-input').value;
+}
+
+// ── Theme ───────────────────────────────────────────────
+function setTheme(el) {
+  document.querySelectorAll('.theme-swatch').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  card.classList.remove('theme-' + currentTheme);
+  currentTheme = el.dataset.theme;
+  card.classList.add('theme-' + currentTheme);
+}
+
+// ── Font ────────────────────────────────────────────────
+function setFont(el) {
+  document.querySelectorAll('.font-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  card.classList.remove('font-' + currentFont);
+  currentFont = el.dataset.font;
+  card.classList.add('font-' + currentFont);
+  // Add outfit font class support
+  if (currentFont === 'outfit') {
+    document.getElementById('card-quote').style.fontFamily = "'Outfit', sans-serif";
+    document.getElementById('card-quote').style.fontStyle = 'normal';
+    document.getElementById('card-quote').style.fontWeight = '300';
+  } else {
+    document.getElementById('card-quote').style.fontFamily = '';
+    document.getElementById('card-quote').style.fontStyle = '';
+    document.getElementById('card-quote').style.fontWeight = '';
+  }
+}
+
+// ── Layout ──────────────────────────────────────────────
+function setLayout(el) {
+  document.querySelectorAll('#layout-row .opt-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  card.classList.remove(currentLayout);
+  currentLayout = el.dataset.layout;
+  card.classList.add(currentLayout);
+}
+
+// ── Align ───────────────────────────────────────────────
+function setAlign(el) {
+  document.querySelectorAll('#align-row .opt-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  card.classList.remove(currentAlign);
+  currentAlign = el.dataset.align;
+  card.classList.add(currentAlign);
+}
+
+// ── Size ────────────────────────────────────────────────
+function updateSize(val) {
+  document.getElementById('size-val').textContent = val;
+  document.getElementById('card-quote').style.fontSize = val + 'px';
+}
+
+// ── Download ────────────────────────────────────────────
+async function downloadCard() {
+  const btn = document.getElementById('dl-btn');
+  btn.classList.add('loading');
+  btn.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px;animation:spin 1s linear infinite"><path d="M8 2a6 6 0 1 0 6 6"/></svg> Rendering…`;
+
+  // Temporarily scale card to full size for capture
+  card.style.transform = 'scale(1)';
+  card.style.position = 'fixed';
+  card.style.top = '-9999px';
+  card.style.left = '-9999px';
+  card.style.zIndex = '-1';
+  document.body.appendChild(card);
+
+  try {
+    await document.fonts.ready;
+    const canvas = await html2canvas(card, {
+      width: 1080,
+      height: 1080,
+      scale: 1,
+      useCORS: true,
+      backgroundColor: null,
+      logging: false,
+    });
+
+    const link = document.createElement('a');
+    link.download = 'quote-card.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch(e) {
+    alert('Download failed. Try again.');
+  }
+
+  // Restore
+  card.style.transform = '';
+  card.style.position = '';
+  card.style.top = '';
+  card.style.left = '';
+  card.style.zIndex = '';
+  document.getElementById('canvas-wrap').appendChild(card);
+
+  btn.classList.remove('loading');
+  btn.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px"><path d="M8 2v8M5 7l3 3 3-3M2 13h12"/></svg> Download PNG`;
+}
+
+// ── Spin animation ──────────────────────────────────────
+const style = document.createElement('style');
+style.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+document.head.appendChild(style);
+</script>
+</body>
+</html>
